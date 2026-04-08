@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PC Shop - Premium Computer Parts & Systems</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="https://js.stripe.com/v3/"></script>
+</head>
+
+<body>
+    <canvas id="background-canvas"></canvas>
+
+    <!-- Header -->
+    <header>
+        <div class="container header-container">
+            <h1 class="logo">🖥️ PC Shop</h1>
+            <nav class="nav-menu">
+                <button onclick="filterProducts('all')" class="nav-btn active-nav">All Products</button>
+                <button onclick="filterProducts('pc')" class="nav-btn">PC Parts</button>
+                <button onclick="filterProducts('laptop')" class="nav-btn">Laptops</button>
+                <button onclick="filterProducts('office')" class="nav-btn">Office</button>
+            </nav>
+            <div class="search-bar">
+                <input type="search" id="product-search" placeholder="Search parts, laptops, brands..." oninput="updateSearch(this.value)">
+            </div>
+            <div class="header-right">
+                <button onclick="toggleTheme()" class="theme-toggle-btn" title="Toggle theme">🌗</button>
+                <button onclick="toggleFilterSidebar()" class="filter-toggle-btn">☰ Filters</button>
+                <button onclick="toggleCart()" class="cart-btn">🛒 Cart (<span id="cart-count">0</span>)</button>
+                <div id="user-section" class="user-section">
+                    <div id="g_id_onload"
+                         data-client_id="820379007250-ou3ljj319s42epsvtbfqb2cnt5oroill.apps.googleusercontent.com"
+                         data-callback="handleCredentialResponse"
+                         data-auto_prompt="false">
+                    </div>
+                    <div class="g_id_signin" data-type="standard"></div>
+                    <div id="user-profile" class="user-profile" style="display:none;">
+                        <img id="user-avatar" src="" alt="Avatar" class="avatar">
+                        <div>
+                            <span id="user-name"></span>
+                            <div id="admin-badge" class="admin-badge" style="display:none;">ADMIN</div>
+                        </div>
+                        <button onclick="logout()" class="logout-btn">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h2>Upgrade Your PC Today</h2>
+        <p>High-performance desktops, laptops, and components for gaming, work, and everything in between</p>
+        <button onclick="filterProducts('pc')" class="btn btn-primary">Shop PC Parts</button>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container main-content">
+        <aside id="filter-sidebar" class="filter-sidebar">
+            <div class="filter-header">
+                <h3>Filter Products</h3>
+                <button onclick="toggleFilterSidebar()" class="close-filter-btn">✕</button>
+            </div>
+            <div class="filter-section">
+                <h3>🏢 Brands</h3>
+                <div id="brands-list" class="brands-list">
+                    <!-- Brands will be loaded here -->
+                </div>
+            </div>
+            
+            <div class="filter-section">
+                <h3>💰 Price Range</h3>
+                <div class="price-filter">
+                    <input type="range" id="price-slider" min="0" max="10000" value="10000" oninput="updatePriceFilter()">
+                    <div class="price-display">
+                        <span>$0</span> - <span id="price-value">$10000</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Products Section -->
+        <section id="products-section" class="products-section">
+            <h2 id="section-title">All Products</h2>
+            <div id="products-grid" class="products-grid">
+                <!-- Products will be loaded here by JavaScript -->
+            </div>
+        </section>
+    </div>
+    <div id="filter-overlay" class="filter-overlay" onclick="toggleFilterSidebar()"></div>
+
+    <!-- Admin Panel -->
+    <section id="admin-panel" class="admin-panel" style="display:none;">
+        <div class="container">
+            <h2>Admin Control Panel</h2>
+            <p class="admin-info">Signed in as admin. Update stock and price values below. Changes are saved locally.</p>
+            <div class="admin-table">
+                <div class="admin-row header-row">
+                    <div>Product</div>
+                    <div>Category</div>
+                    <div>Price</div>
+                    <div>Stock</div>
+                </div>
+                <div id="admin-product-list"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Brands Section -->
+    <section class="brands-section">
+        <div class="container">
+            <h2>Trusted Brands We Carry</h2>
+            <div class="brands-grid">
+                <div class="brand-card">
+                    <h3>Intel</h3>
+                    <p>Processors & Components</p>
+                </div>
+                <div class="brand-card">
+                    <h3>AMD</h3>
+                    <p>CPUs & GPUs</p>
+                </div>
+                <div class="brand-card">
+                    <h3>NVIDIA</h3>
+                    <p>Graphics Cards</p>
+                </div>
+                <div class="brand-card">
+                    <h3>Corsair</h3>
+                    <p>RAM & Power Supplies</p>
+                </div>
+                <div class="brand-card">
+                    <h3>Samsung</h3>
+                    <p>SSDs & Memory</p>
+                </div>
+                <div class="brand-card">
+                    <h3>Apple</h3>
+                    <p>MacBooks</p>
+                </div>
+                <div class="brand-card">
+                    <h3>Dell</h3>
+                    <p>Laptops & Monitors</p>
+                </div>
+                <div class="brand-card">
+                    <h3>ASUS</h3>
+                    <p>Gaming Laptops</p>
+                </div>
+                <div class="brand-card">
+                    <h3>Lenovo</h3>
+                    <p>Business Laptops</p>
+                </div>
+                <div class="brand-card">
+                    <h3>HP</h3>
+                    <p>PC & Laptops</p>
+                </div>
+                <div class="brand-card">
+                    <h3>LG</h3>
+                    <p>Monitors</p>
+                </div>
+                <div class="brand-card">
+                    <h3>Razer</h3>
+                    <p>Gaming Peripherals</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Customer Service Section -->
+    <section class="customer-service-section">
+        <div class="container">
+            <h2>24/7 Customer Support</h2>
+            <div class="service-cards">
+                <div class="service-card">
+                    <span class="service-icon">📞</span>
+                    <h3>Phone Support</h3>
+                    <p>Call us: +964 770 149 6915</p>
+                    <p>Hours: 24/7 Iraq Support</p>
+                </div>
+                <div class="service-card">
+                    <span class="service-icon">📧</span>
+                    <h3>Email Support</h3>
+                    <p>zherbahman780@gmail.com</p>
+                    <p>Response: Within 2 hours</p>
+                </div>
+                <div class="service-card">
+                    <span class="service-icon">💬</span>
+                    <h3>Live Chat</h3>
+                    <p>Chat with our experts</p>
+                    <p>Available 24/7</p>
+                </div>
+                <div class="service-card">
+                    <span class="service-icon">✅</span>
+                    <h3>Satisfaction Guarantee</h3>
+                    <p>30-day money back</p>
+                    <p>Free Returns</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Chatbot -->
+    <div id="chatbot-container" class="chatbot-container">
+        <div class="chatbot-header">
+            <h3>🤖 AI Assistant 24/7</h3>
+            <button onclick="toggleChatbot()" class="chatbot-close">−</button>
+        </div>
+        <div id="chatbot-messages" class="chatbot-messages">
+            <div class="chatbot-message bot-message">
+                <p>Hello! I'm your AI Assistant. How can I help you today? 😊</p>
+            </div>
+        </div>
+        <div class="chatbot-input-section">
+            <input type="text" id="chatbot-input" placeholder="Ask me anything..." onkeypress="handleChatInput(event)">
+            <button onclick="sendChatMessage()" class="chatbot-send">Send</button>
+        </div>
+    </div>
+
+    <!-- Chatbot Toggle Button -->
+    <button id="chatbot-toggle" onclick="toggleChatbot()" class="chatbot-toggle-btn">🤖 AI Help</button>
+
+    <!-- Cart Sidebar -->
+    <aside id="cart-sidebar" class="cart-sidebar">
+        <div class="cart-header">
+            <h3>Shopping Cart</h3>
+            <button onclick="toggleCart()" class="close-btn">✕</button>
+        </div>
+        <div id="cart-items" class="cart-items">
+            <!-- Cart items will be loaded here -->
+        </div>
+        <div class="cart-footer">
+            <div class="cart-summary">
+                <p>Subtotal: $<span id="cart-subtotal">0</span></p>
+                <p>Tax (10%): $<span id="cart-tax">0</span></p>
+                <h3>Total: $<span id="cart-total">0</span></h3>
+            </div>
+            <button onclick="checkout()" class="btn btn-primary btn-block">Checkout</button>
+            <button onclick="clearCart()" class="btn btn-secondary btn-block">Clear Cart</button>
+        </div>
+    </aside>
+
+    <!-- Cart Overlay -->
+    <div id="cart-overlay" class="cart-overlay" onclick="toggleCart()"></div>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="payment-modal">
+        <div class="payment-container">
+            <div class="payment-header">
+                <h2>Secure Payment</h2>
+                <button onclick="closePaymentModal()" class="close-payment-btn">✕</button>
+            </div>
+            <div class="payment-content">
+                <div class="order-summary-payment">
+                    <h3>Order Summary</h3>
+                    <div id="payment-order-items"></div>
+                    <div class="payment-totals">
+                        <p><span>Subtotal:</span> $<span id="payment-subtotal">0</span></p>
+                        <p><span>Tax (10%):</span> $<span id="payment-tax">0</span></p>
+                        <p class="final-total"><span>Total:</span> $<span id="payment-total">0</span></p>
+                    </div>
+                </div>
+                <form id="payment-form" onsubmit="handlePaymentSubmit(event)">
+                    <div class="form-group">
+                        <label for="card-name">Cardholder Name *</label>
+                        <input type="text" id="card-name" placeholder="John Doe" required>
+                    </div>
+                    <div id="card-element-container" class="form-group">
+                        <label>Card Details *</label>
+                        <div id="card-element"></div>
+                        <div id="card-errors" role="alert" style="color: #dc3545; margin-top: 8px; font-size: 14px;"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="billing-email">Email *</label>
+                            <input type="email" id="billing-email" placeholder="your@email.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="billing-phone">Phone *</label>
+                            <input type="tel" id="billing-phone" placeholder="+964 770 149 6915" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="billing-address">Billing Address *</label>
+                        <input type="text" id="billing-address" placeholder="123 Main St" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="billing-city">City *</label>
+                            <input type="text" id="billing-city" placeholder="Baghdad" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="billing-country">Country *</label>
+                            <input type="text" id="billing-country" placeholder="Iraq" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block pay-btn" id="pay-button">
+                        <span id="pay-button-text">Pay with Stripe</span>
+                    </button>
+                    <p class="security-notice">🔒 Payments processed securely by Stripe</p>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div id="payment-overlay" class="payment-overlay" onclick="closePaymentModal()"></div>
+
+    <!-- Scroll Buttons -->
+    <button id="scrollTopBtn" onclick="scrollTop()" class="scroll-top-btn">↑</button>
+    <button id="scrollPartsBtn" onclick="scrollToProducts()" class="scroll-parts-btn">🖥️</button>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 PC Shop. All rights reserved. Premium computer parts and systems.</p>
+            <p>Built with ❤️ for tech enthusiasts</p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
